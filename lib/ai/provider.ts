@@ -135,7 +135,7 @@ export async function generateActions(
           Authorization: `Bearer ${cfg.apiKey}`,
         },
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(25_000),
+        signal: AbortSignal.timeout(55_000),
       });
     } catch (err) {
       return {
@@ -202,7 +202,7 @@ export async function generateActions(
 
   if (!res) {
     throw new Error(
-      `AI server (${cfg.provider}) není dostupný: ${lastNetworkError || "timeout po 25 s"}.`
+      `AI server (${cfg.provider}) není dostupný: ${lastNetworkError || "timeout po 55 s"}.`
     );
   }
 
