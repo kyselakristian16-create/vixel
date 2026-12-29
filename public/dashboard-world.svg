@@ -1,0 +1,285 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E6FD9"/>
+      <stop offset="0.45" stop-color="#57B8F5"/>
+      <stop offset="0.78" stop-color="#A7E2FB"/>
+      <stop offset="1" stop-color="#E9F7FF"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFF7C2" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#FFE58A" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFE58A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5BC9A8"/>
+      <stop offset="1" stop-color="#2E9C84"/>
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#67D46A"/>
+      <stop offset="1" stop-color="#2F9E4F"/>
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4FC45C"/>
+      <stop offset="1" stop-color="#1F7A3E"/>
+    </linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8FE3FF"/>
+      <stop offset="0.5" stop-color="#35A8F0"/>
+      <stop offset="1" stop-color="#1B6FD1"/>
+    </linearGradient>
+    <linearGradient id="castleWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9DFEA"/>
+      <stop offset="1" stop-color="#8E9AB1"/>
+    </linearGradient>
+    <linearGradient id="castleShade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6F7B93"/>
+      <stop offset="1" stop-color="#B6C0D2"/>
+    </linearGradient>
+    <linearGradient id="roofRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F05656"/>
+      <stop offset="1" stop-color="#A61E2E"/>
+    </linearGradient>
+    <linearGradient id="dragonBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4C3FB8"/>
+      <stop offset="1" stop-color="#2A1D72"/>
+    </linearGradient>
+    <linearGradient id="treeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#35B86B"/>
+      <stop offset="1" stop-color="#146B3A"/>
+    </linearGradient>
+    <linearGradient id="waterFall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#CFF4FF"/>
+      <stop offset="1" stop-color="#4FB6F2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Obloha -->
+  <rect width="1600" height="900" fill="url(#sky)"/>
+
+  <!-- Slunce -->
+  <circle cx="1230" cy="170" r="210" fill="url(#sunGlow)"/>
+  <circle cx="1230" cy="170" r="64" fill="#FFF4B8"/>
+  <circle cx="1230" cy="170" r="50" fill="#FFE680"/>
+
+  <!-- Mraky -->
+  <g fill="#FFFFFF" opacity="0.9">
+    <g transform="translate(170 130)">
+      <ellipse cx="0" cy="26" rx="82" ry="24"/>
+      <ellipse cx="58" cy="12" rx="58" ry="30"/>
+      <ellipse cx="-52" cy="14" rx="48" ry="22"/>
+      <ellipse cx="14" cy="0" rx="42" ry="26"/>
+    </g>
+    <g transform="translate(720 96) scale(1.15)" opacity="0.85">
+      <ellipse cx="0" cy="26" rx="72" ry="20"/>
+      <ellipse cx="46" cy="12" rx="46" ry="26"/>
+      <ellipse cx="-44" cy="14" rx="42" ry="20"/>
+      <ellipse cx="8" cy="0" rx="34" ry="22"/>
+    </g>
+    <g transform="translate(1410 260) scale(0.85)" opacity="0.8">
+      <ellipse cx="0" cy="24" rx="78" ry="22"/>
+      <ellipse cx="50" cy="12" rx="52" ry="28"/>
+      <ellipse cx="-48" cy="14" rx="44" ry="20"/>
+    </g>
+    <g transform="translate(430 260) scale(0.7)" opacity="0.65">
+      <ellipse cx="0" cy="24" rx="82" ry="22"/>
+      <ellipse cx="48" cy="12" rx="52" ry="28"/>
+      <ellipse cx="-46" cy="14" rx="44" ry="20"/>
+    </g>
+  </g>
+
+  <!-- Vzdálené hory -->
+  <path d="M0 520 L170 360 L300 470 L470 310 L640 500 L790 390 L960 520 L1120 380 L1290 500 L1450 350 L1600 480 L1600 620 L0 620 Z" fill="#7FCBE3" opacity="0.75"/>
+  <path d="M0 560 L140 450 L260 540 L420 420 L580 560 L720 470 L880 570 L1040 450 L1210 560 L1380 460 L1600 570 L1600 660 L0 660 Z" fill="#5FB9C9" opacity="0.8"/>
+  <!-- Sněžné špičky -->
+  <path d="M470 310 L510 350 L482 352 L466 338 L444 352 L430 348 Z" fill="#EAF7FF" opacity="0.9"/>
+  <path d="M1450 350 L1490 388 L1462 390 L1448 376 L1428 390 L1414 386 Z" fill="#EAF7FF" opacity="0.9"/>
+
+  <!-- Dračí silhouette na obloze -->
+  <g transform="translate(910 205) rotate(-4)">
+    <!-- křídlo zadní -->
+    <path d="M-6 12 C-70 -48 -150 -70 -206 -62 C-170 -30 -150 -4 -142 26 C-116 10 -92 18 -70 44 C-48 26 -24 24 -6 34 Z" fill="#3A2B92" opacity="0.85"/>
+    <!-- křídlo přední -->
+    <path d="M10 18 C60 -30 146 -62 214 -48 C176 -18 154 10 146 44 C120 26 96 30 74 56 C50 36 26 34 8 46 Z" fill="url(#dragonBody)"/>
+    <!-- tělo -->
+    <path d="M-68 22 C-34 0 26 2 62 26 C74 34 78 48 72 60 C40 78 -24 76 -62 56 C-76 48 -78 32 -68 22 Z" fill="url(#dragonBody)"/>
+    <!-- břicho -->
+    <path d="M-54 48 C-20 64 32 64 64 48 C40 70 -24 70 -54 48 Z" fill="#7C6BE8" opacity="0.7"/>
+    <!-- krk a hlava -->
+    <path d="M-62 34 C-100 26 -126 8 -142 -16 C-148 -26 -140 -38 -128 -34 C-112 -28 -104 -12 -86 -4 C-72 2 -58 8 -50 16 Z" fill="url(#dragonBody)"/>
+    <path d="M-142 -16 C-160 -22 -174 -16 -180 -4 C-170 6 -152 6 -138 -2 Z" fill="#3A2B92"/>
+    <!-- rohy -->
+    <path d="M-138 -26 L-152 -46 L-140 -32 Z" fill="#F5C451"/>
+    <path d="M-128 -32 L-132 -54 L-120 -38 Z" fill="#F5C451"/>
+    <!-- oko -->
+    <circle cx="-154" cy="-14" r="4.2" fill="#FFE066"/>
+    <!-- ocas -->
+    <path d="M66 44 C110 52 142 40 172 12 C158 44 128 72 78 70 Z" fill="#2A1D72"/>
+    <path d="M172 12 L190 -2 L182 18 Z" fill="#4C3FB8"/>
+    <!-- nohy -->
+    <path d="M-24 68 L-14 96 L2 92 L-2 68 Z" fill="#2A1D72"/>
+    <path d="M24 68 L34 94 L50 90 L44 66 Z" fill="#2A1D72"/>
+    <!-- plamínek -->
+    <path d="M-184 2 C-198 8 -206 22 -204 34 C-194 26 -186 24 -178 24 C-184 16 -186 8 -184 2 Z" fill="#FFB23E" opacity="0.9"/>
+  </g>
+
+  <!-- Kopce -->
+  <path d="M0 560 C180 500 330 520 500 570 C660 616 800 520 980 540 C1160 560 1310 490 1600 540 L1600 900 L0 900 Z" fill="url(#hillFar)"/>
+  <path d="M0 650 C200 560 400 600 600 660 C780 712 960 620 1160 640 C1360 660 1490 610 1600 630 L1600 900 L0 900 Z" fill="url(#hillMid)"/>
+
+  <!-- Hrad na kopci -->
+  <g transform="translate(510 330)">
+    <!-- skála -->
+    <path d="M-190 230 C-150 180 -90 168 -30 170 C40 172 120 160 190 210 L230 280 L-230 280 Z" fill="#6F7E8F"/>
+    <path d="M-160 248 C-100 220 -20 216 40 224 C100 232 160 230 206 256 L230 280 L-200 280 Z" fill="#58677A"/>
+    <!-- hradby -->
+    <rect x="-140" y="96" width="280" height="112" fill="url(#castleWall)"/>
+    <rect x="-140" y="96" width="280" height="112" fill="url(#castleShade)" opacity="0.35"/>
+    <!-- cimbuří -->
+    <g fill="#C7D0E0">
+      <rect x="-140" y="82" width="24" height="18"/>
+      <rect x="-104" y="82" width="24" height="18"/>
+      <rect x="-68" y="82" width="24" height="18"/>
+      <rect x="-32" y="82" width="24" height="18"/>
+      <rect x="8" y="82" width="24" height="18"/>
+      <rect x="44" y="82" width="24" height="18"/>
+      <rect x="80" y="82" width="24" height="18"/>
+      <rect x="116" y="82" width="24" height="18"/>
+    </g>
+    <!-- brána -->
+    <path d="M-26 208 L-26 140 C-26 120 26 120 26 140 L26 208 Z" fill="#3B2B2B"/>
+    <path d="M-18 208 L-18 144 C-18 130 18 130 18 144 L18 208 Z" fill="#5B3A2E"/>
+    <rect x="-3" y="160" width="6" height="48" fill="#2E1C16"/>
+    <!-- východní věž -->
+    <rect x="96" y="38" width="64" height="170" fill="url(#castleWall)"/>
+    <rect x="96" y="38" width="26" height="170" fill="url(#castleShade)" opacity="0.5"/>
+    <polygon points="128,-22 176,46 80,46" fill="url(#roofRed)"/>
+    <rect x="122" y="-32" width="12" height="16" fill="#C7D0E0"/>
+    <polygon points="128,-58 158,-32 128,-32 98,-32" fill="#2563EB"/>
+    <rect x="118" y="80" width="18" height="30" rx="9" fill="#22314F"/>
+    <rect x="118" y="136" width="18" height="30" rx="9" fill="#22314F"/>
+    <!-- západní věž -->
+    <rect x="-168" y="56" width="60" height="152" fill="url(#castleWall)"/>
+    <rect x="-168" y="56" width="24" height="152" fill="url(#castleShade)" opacity="0.5"/>
+    <polygon points="-138,0 -94,64 -182,64" fill="url(#roofRed)"/>
+    <rect x="-144" y="-10" width="12" height="16" fill="#C7D0E0"/>
+    <polygon points="-138,-34 -108,-8 -138,-8 -168,-8" fill="#22C55E"/>
+    <rect x="-152" y="96" width="16" height="28" rx="8" fill="#22314F"/>
+    <rect x="-152" y="148" width="16" height="28" rx="8" fill="#22314F"/>
+    <!-- centrální věž -->
+    <rect x="-56" y="6" width="112" height="104" fill="url(#castleWall)"/>
+    <rect x="-56" y="6" width="36" height="104" fill="url(#castleShade)" opacity="0.45"/>
+    <polygon points="0,-68 66,14 -66,14" fill="url(#roofRed)"/>
+    <rect x="-6" y="-80" width="12" height="18" fill="#C7D0E0"/>
+    <polygon points="0,-104 32,-78 0,-78 -32,-78" fill="#F59E0B"/>
+    <rect x="-16" y="40" width="32" height="46" rx="16" fill="#22314F"/>
+    <circle cx="0" cy="58" r="6" fill="#FFD86B" opacity="0.9"/>
+  </g>
+
+  <!-- Vodopád z hradu do řeky -->
+  <path d="M660 560 C648 590 652 620 662 650 C674 620 672 586 684 562 Z" fill="url(#waterFall)" opacity="0.9"/>
+
+  <!-- Řeka -->
+  <path d="M700 540 C640 600 690 640 640 700 C590 760 500 790 470 900 L820 900 C770 810 790 750 830 700 C876 642 820 600 850 548 C800 556 748 548 700 540 Z" fill="url(#river)"/>
+  <!-- Odlesky -->
+  <g fill="none" stroke="#D7F5FF" stroke-linecap="round" opacity="0.55">
+    <path d="M744 588 C720 616 720 638 690 664" stroke-width="7"/>
+    <path d="M700 712 C672 744 640 766 624 806" stroke-width="6"/>
+    <path d="M560 812 C620 790 680 820 722 860" stroke-width="5"/>
+    <path d="M790 590 C770 618 790 646 812 668" stroke-width="5"/>
+  </g>
+  <!-- Kameny v řece -->
+  <g fill="#8A9BB0">
+    <ellipse cx="640" cy="680" rx="26" ry="12"/>
+    <ellipse cx="670" cy="676" rx="14" ry="8" fill="#B6C4D6"/>
+    <ellipse cx="770" cy="760" rx="30" ry="13"/>
+    <ellipse cx="802" cy="756" rx="15" ry="8" fill="#B6C4D6"/>
+  </g>
+
+  <!-- Přední kopce -->
+  <path d="M0 760 C180 690 340 720 520 780 C660 826 720 820 760 900 L0 900 Z" fill="url(#hillNear)"/>
+  <path d="M1600 740 C1420 676 1260 720 1100 790 C1000 836 920 860 880 900 L1600 900 Z" fill="url(#hillNear)"/>
+
+  <!-- Lesy (blockové stromy) -->
+  <g>
+    <!-- levý les -->
+    <g transform="translate(90 690)">
+      <rect x="-10" y="40" width="20" height="42" fill="#6B4423"/>
+      <polygon points="0,-40 46,24 24,24 52,70 -52,70 -24,24 -46,24" fill="url(#treeGrad)"/>
+    </g>
+    <g transform="translate(190 650) scale(0.8)">
+      <rect x="-10" y="40" width="20" height="42" fill="#6B4423"/>
+      <polygon points="0,-40 46,24 24,24 52,70 -52,70 -24,24 -46,24" fill="url(#treeGrad)"/>
+    </g>
+    <g transform="translate(280 700) scale(0.95)">
+      <rect x="-10" y="40" width="20" height="42" fill="#6B4423"/>
+      <polygon points="0,-40 46,24 24,24 52,70 -52,70 -24,24 -46,24" fill="#2FA35A"/>
+    </g>
+    <g transform="translate(40 760) scale(1.1)">
+      <rect x="-10" y="40" width="20" height="42" fill="#6B4423"/>
+      <polygon points="0,-40 46,24 24,24 52,70 -52,70 -24,24 -46,24" fill="#1E8A4A"/>
+    </g>
+    <!-- pravý les -->
+    <g transform="translate(1420 660)">
+      <rect x="-10" y="40" width="20" height="42" fill="#6B4423"/>
+      <polygon points="0,-40 46,24 24,24 52,70 -52,70 -24,24 -46,24" fill="url(#treeGrad)"/>
+    </g>
+    <g transform="translate(1510 710) scale(0.9)">
+      <rect x="-10" y="40" width="20" height="42" fill="#6B4423"/>
+      <polygon points="0,-40 46,24 24,24 52,70 -52,70 -24,24 -46,24" fill="#2FA35A"/>
+    </g>
+    <g transform="translate(1320 720) scale(0.8)">
+      <rect x="-10" y="40" width="20" height="42" fill="#6B4423"/>
+      <polygon points="0,-40 46,24 24,24 52,70 -52,70 -24,24 -46,24" fill="#1E8A4A"/>
+    </g>
+    <g transform="translate(1570 790) scale(1.05)">
+      <rect x="-10" y="40" width="20" height="42" fill="#6B4423"/>
+      <polygon points="0,-40 46,24 24,24 52,70 -52,70 -24,24 -46,24" fill="#166B3B"/>
+    </g>
+  </g>
+
+  <!-- Malá vesnice na návrší -->
+  <g transform="translate(1080 620)">
+    <g>
+      <rect x="0" y="26" width="58" height="40" fill="#E9DCC6"/>
+      <polygon points="32,-8 74,28 -10,28" fill="#B4462F"/>
+      <rect x="12" y="40" width="14" height="26" fill="#5B3A2E"/>
+      <rect x="36" y="38" width="12" height="12" fill="#7FC8F0"/>
+    </g>
+    <g transform="translate(76 12) scale(0.85)">
+      <rect x="0" y="26" width="58" height="40" fill="#DCCEB8"/>
+      <polygon points="32,-8 74,28 -10,28" fill="#8F3A2B"/>
+      <rect x="12" y="40" width="14" height="26" fill="#5B3A2E"/>
+      <rect x="36" y="38" width="12" height="12" fill="#7FC8F0"/>
+    </g>
+  </g>
+
+  <!-- Detaily trávy a květin -->
+  <g fill="#A6F0A0" opacity="0.7">
+    <circle cx="360" cy="820" r="4"/><circle cx="420" cy="850" r="3"/><circle cx="300" cy="860" r="3.5"/>
+    <circle cx="1180" cy="812" r="4"/><circle cx="1240" cy="848" r="3"/><circle cx="1120" cy="860" r="3.5"/>
+    <circle cx="980" cy="700" r="3"/><circle cx="900" cy="730" r="3"/>
+  </g>
+  <g fill="#FFE066" opacity="0.85">
+    <circle cx="340" cy="840" r="3"/><circle cx="1150" cy="836" r="3"/><circle cx="1210" cy="866" r="2.5"/>
+  </g>
+
+  <!-- Ptáci -->
+  <g stroke="#1F3A5F" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.55">
+    <path d="M600 170 q10 -10 20 0 q10 -10 20 0"/>
+    <path d="M650 200 q8 -8 16 0 q8 -8 16 0"/>
+    <path d="M1020 130 q8 -8 16 0 q8 -8 16 0"/>
+  </g>
+
+  <!-- Voxel kostky v popředí (herní prvek) -->
+  <g transform="translate(1350 800)">
+    <polygon points="30,0 60,16 30,32 0,16" fill="#93C5FD"/>
+    <polygon points="0,16 30,32 30,64 0,48" fill="#3B82F6"/>
+    <polygon points="30,32 60,16 60,48 30,64" fill="#1D4ED8"/>
+  </g>
+  <g transform="translate(250 810) scale(0.8)">
+    <polygon points="30,0 60,16 30,32 0,16" fill="#A7F3D0"/>
+    <polygon points="0,16 30,32 30,64 0,48" fill="#10B981"/>
+    <polygon points="30,32 60,16 60,48 30,64" fill="#047857"/>
+  </g>
+</svg>

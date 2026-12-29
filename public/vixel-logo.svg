@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="vxl-left" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#60A5FA"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="vxl-mid" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A78BFA"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="vxl-right" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2DD4BF"/>
+      <stop offset="1" stop-color="#0D9488"/>
+    </linearGradient>
+  </defs>
+  <!-- levý horní voxel -->
+  <g>
+    <polygon points="19,5 30,11.5 19,18 8,11.5" fill="#93C5FD"/>
+    <polygon points="8,11.5 19,18 19,33 8,26.5" fill="url(#vxl-left)"/>
+    <polygon points="19,18 30,11.5 30,26.5 19,33" fill="#1D4ED8"/>
+  </g>
+  <!-- prostřední spodní voxel -->
+  <g>
+    <polygon points="32,22 43,28.5 32,35 21,28.5" fill="#C4B5FD"/>
+    <polygon points="21,28.5 32,35 32,50 21,43.5" fill="url(#vxl-mid)"/>
+    <polygon points="32,35 43,28.5 43,43.5 32,50" fill="#5B21B6"/>
+  </g>
+  <!-- pravý horní voxel -->
+  <g>
+    <polygon points="45,5 56,11.5 45,18 34,11.5" fill="#99F6E4"/>
+    <polygon points="34,11.5 45,18 45,33 34,26.5" fill="#0F766E"/>
+    <polygon points="45,18 56,11.5 56,26.5 45,33" fill="url(#vxl-right)"/>
+  </g>
+  <!-- jiskra -->
+  <path d="M52 6l1.2 3.2L56 10.4l-2.8 1.2L52 14.8l-1.2-3.2L48 10.4l2.8-1.2L52 6z" fill="#FFFFFF" opacity="0.95"/>
+</svg>
