@@ -1460,6 +1460,87 @@ function VixelLib.NPC(parent, cframe, name, roleText, dialogueLines)
 	return model
 end
 
+-- Svítící nápis na budově. cframe = střed tabule, text směřuje dopředu (-Z).
+-- bgColor = barva tabule, textColor = barva písmen. Přidává Neon rámečky a PointLight.
+function VixelLib.Sign(parent, cframe, text, bgColor, textColor)
+	text = tostring(text or "SIGN")
+	local boardCol = bgColor or Color3.fromRGB(18, 22, 30)
+	local textCol = textColor or Color3.fromRGB(255, 214, 120)
+	local w = math.clamp(#text * 2.4 + 2, 8, 34)
+	local board = vxPart(parent, "Sign", Vector3.new(w, 5, 0.7), cframe, boardCol, Enum.Material.SmoothPlastic)
+	local glow = Color3.fromRGB(
+		math.clamp(math.floor(boardCol.R * 255 + 60), 0, 255),
+		math.clamp(math.floor(boardCol.G * 255 + 60), 0, 255),
+		math.clamp(math.floor(boardCol.B * 255 + 60), 0, 255)
+	)
+	vxPart(board, "SignGlowTop", Vector3.new(w + 0.5, 0.28, 1.0), cframe * CFrame.new(0, 2.55, 0), glow, Enum.Material.Neon)
+	vxPart(board, "SignGlowBottom", Vector3.new(w + 0.5, 0.28, 1.0), cframe * CFrame.new(0, -2.55, 0), glow, Enum.Material.Neon)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "SignGui"
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 40
+	gui.LightInfluence = 0
+	gui.Parent = board
+	local label = Instance.new("TextLabel")
+	label.Name = "SignText"
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBold
+	label.TextScaled = true
+	label.Text = text
+	label.TextColor3 = textCol
+	label.TextStrokeTransparency = 0.2
+	label.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
+	label.Parent = gui
+	local light = Instance.new("PointLight")
+	light.Name = "SignLight"
+	light.Color = textCol
+	light.Brightness = 2
+	light.Range = 22
+	light.Parent = board
+	return board
+end
+
+-- Římsa / korunní pás mezi patry: tenká deska přesahující obvod budovy.
+-- cframe = střed římsy, width/depth = půdorys budovy (přesah se připočte sám).
+function VixelLib.Trim(parent, cframe, width, depth, color)
+	return vxPart(
+		parent,
+		"Trim",
+		Vector3.new(width + 1.4, 0.6, depth + 1.4),
+		cframe,
+		color or Color3.fromRGB(214, 206, 192),
+		Enum.Material.Concrete
+	)
+end
+
+-- Balkon na fasádě: podlaha, boční i čelní zábradlí a sloupky. cframe = střed
+-- podlahy balkonu (na úrovni podlaží), balkon vyčnívá směrem k -Z.
+function VixelLib.Balcony(parent, cframe, width, depth, color)
+	local col = color or Color3.fromRGB(210, 202, 188)
+	local rail = Color3.fromRGB(72, 76, 86)
+	local model = Instance.new("Model")
+	model.Name = "Balcony"
+	model.Parent = parent
+	local depthZ = depth or 4
+	local w = width or 10
+	vxPart(model, "BalconyFloor", Vector3.new(w, 0.4, depthZ), cframe, col, Enum.Material.Concrete)
+	local zFront = -depthZ / 2 + 0.15
+	vxPart(model, "RailFront", Vector3.new(w, 0.22, 0.22), cframe * CFrame.new(0, 2.9, zFront), rail, Enum.Material.Metal)
+	vxPart(model, "RailFrontLow", Vector3.new(w, 0.16, 0.16), cframe * CFrame.new(0, 0.9, zFront), rail, Enum.Material.Metal)
+	for _, sx in ipairs({ -w / 2 + 0.15, w / 2 - 0.15 }) do
+		vxPart(model, "RailSide", Vector3.new(0.22, 0.22, depthZ), cframe * CFrame.new(sx, 2.9, 0), rail, Enum.Material.Metal)
+		vxPart(model, "RailSideLow", Vector3.new(0.16, 0.16, depthZ), cframe * CFrame.new(sx, 0.9, 0), rail, Enum.Material.Metal)
+		vxPart(model, "BalconyPostA", Vector3.new(0.24, 3.0, 0.24), cframe * CFrame.new(sx, 1.6, zFront), rail, Enum.Material.Metal)
+	end
+	for i = 1, 3 do
+		local px = -w / 2 + (w * i) / 4
+		vxPart(model, "BalconyPost", Vector3.new(0.2, 2.6, 0.2), cframe * CFrame.new(px, 1.5, zFront), rail, Enum.Material.Metal)
+	end
+	return model
+end
+
 _G.Vixel = VixelLib
 
 -- Vykoná libovolný Luau kód hned v edit režimu Studia (bez spuštění hry).

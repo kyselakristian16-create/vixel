@@ -10,7 +10,7 @@ type ProviderConfig = {
 };
 
 /** Záložní modely OpenRouter Free Tier (použijí se při 429, 404 nebo 5xx). */
-const FALLBACK_MODELS = ["nvidia/nemotron-3-ultra-550b-a55b:free", "openrouter/free"];
+const FALLBACK_MODELS = ["openrouter/free"];
 
 function chatEndpoint(base: string): string {
   const clean = base.replace(/\/+$/, "");
@@ -31,7 +31,7 @@ export function getProviderConfig(): ProviderConfig {
     return {
       endpoint: chatEndpoint(genericBase),
       apiKey: genericKey,
-      model: process.env.AI_MODEL ?? "gpt-4o",
+      model: process.env.AI_MODEL ?? "openrouter/free",
       provider: "OpenAI-compatible",
     };
   }
@@ -118,7 +118,7 @@ export async function generateActions(
   // Pozn.: response_format: json_object záměrně neposíláme.
   // JSON si AI hlídá podle instrukcí v systemPrompt.ts a parse.ts ho vytáhne
   // i z markdownu či okolního textu.
-  async function callApi(model: string, maxTokens: number): Promise<{ res: Response; raw: string }> {
+  async function callApi(model: string, maxTokens: number): Promise<{ res: Response | null; raw: string; error?: string }> {
     const payload: Record<string, unknown> = {
       model,
       messages,
@@ -135,12 +135,14 @@ export async function generateActions(
           Authorization: `Bearer ${cfg.apiKey}`,
         },
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(120_000),
+        signal: AbortSignal.timeout(25_000),
       });
     } catch (err) {
-      throw new Error(
-        `AI server (${cfg.provider}) není dostupný: ${err instanceof Error ? err.message : "timeout"}`
-      );
+      return {
+        res: null,
+        raw: "",
+        error: err instanceof Error ? err.message : "timeout",
+      };
     }
     return { res, raw: await res.text() };
   }
@@ -151,14 +153,22 @@ export async function generateActions(
     for (const m of FALLBACK_MODELS) if (!models.includes(m)) models.push(m);
   }
 
-  let res!: Response;
+  let res: Response | null = null;
   let raw = "";
   let usedModel = cfg.model;
+  let lastNetworkError = "";
 
   for (const model of models) {
     usedModel = model;
     let maxTokens = MAX_OUTPUT_TOKENS;
-    ({ res, raw } = await callApi(model, maxTokens));
+    let attempt = await callApi(model, maxTokens);
+    if (!attempt.res) {
+      // Timeout nebo výpadek sítě -> zkusit hned další model v řetězu.
+      lastNetworkError = attempt.error ?? "timeout";
+      continue;
+    }
+    res = attempt.res;
+    raw = attempt.raw;
 
     // 413 (limit tokenů na minutu) -> zmenšíme max_tokens a zkusíme znovu.
     for (let trim = 0; trim < 4 && res.status === 413; trim++) {
@@ -169,17 +179,31 @@ export async function generateActions(
         const nextMax = maxTokens - (requested - limit) - 64;
         if (nextMax >= 512 && nextMax < maxTokens) {
           maxTokens = nextMax;
-          ({ res, raw } = await callApi(model, maxTokens));
+          attempt = await callApi(model, maxTokens);
+          if (!attempt.res) {
+            res = null;
+            lastNetworkError = attempt.error ?? "timeout";
+            break;
+          }
+          res = attempt.res;
+          raw = attempt.raw;
           continue;
         }
       }
       break;
     }
 
+    if (!res) continue;
     if (isFallbackStatus(res.status)) {
       continue;
     }
     break;
+  }
+
+  if (!res) {
+    throw new Error(
+      `AI server (${cfg.provider}) není dostupný: ${lastNetworkError || "timeout po 25 s"}.`
+    );
   }
 
   const contentType = res.headers.get("content-type") ?? "";

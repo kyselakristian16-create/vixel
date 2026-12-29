@@ -363,9 +363,17 @@ export default function Workspace() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json().catch(() => ({}));
+      const text = await res.text();
+      let data: { error?: string; message?: string; credits?: number } = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        data = {};
+      }
       if (!res.ok) {
-        setChatError(data.error ?? "Generování selhalo. Zkus to prosím znovu.");
+        setChatError(
+          data.error ?? `Generování selhalo (HTTP ${res.status}). Zkus to prosím znovu.`
+        );
       }
       await refresh();
     } catch {

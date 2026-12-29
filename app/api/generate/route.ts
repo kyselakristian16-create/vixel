@@ -6,12 +6,25 @@ import { generateActions, describeImages, AiConfigError, type AiMessage } from "
 import { parseActions, summarizeActions } from "@/lib/ai/parse";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 60;
 
 const IMAGE_DATA_RE = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/;
 const IMAGE_MARKER_RE = /\[\[vixel-image:[^\]]+\]\]/g;
 
 export async function POST(request: Request) {
+  try {
+    return await handlePost(request);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[api/generate] neočekávaná chyba:", err);
+    return NextResponse.json(
+      { error: `Generování selhalo: ${message || "neznámá chyba"}. Zkus to prosím znovu.` },
+      { status: 500 }
+    );
+  }
+}
+
+async function handlePost(request: Request) {
   if (!isSupabaseConfigured()) {
     return NextResponse.json({ error: "Supabase není nakonfigurované." }, { status: 500 });
   }
