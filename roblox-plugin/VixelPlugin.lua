@@ -960,6 +960,508 @@ handlers.create_script = function(action: Action)
 	return scriptInstance
 end
 
+--=====================================================================
+-- STAVEBNÍ ENGINE _G.Vixel – knihovna pro execute_luau
+--=====================================================================
+local VixelLib = {}
+
+local function vxMaterial(material: any, default: Enum.Material): Enum.Material
+	if typeof(material) == "EnumItem" then
+		return material
+	end
+	if type(material) == "string" then
+		local ok, found = pcall(function()
+			return (Enum.Material :: any)[material]
+		end)
+		if ok and found then
+			return found
+		end
+	end
+	return default
+end
+
+local function vxPart(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3?, material: any, transparency: number?, shape: Enum.PartType?): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.CFrame = cf
+	p.Anchored = true
+	p.CanCollide = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Material = vxMaterial(material, Enum.Material.SmoothPlastic)
+	if color then
+		p.Color = color
+	end
+	if transparency then
+		p.Transparency = transparency
+	end
+	if shape then
+		p.Shape = shape
+	end
+	p.Parent = parent
+	return p
+end
+
+-- Podlaha / strop: cframe = střed desky, tloušťka 0.5 studu.
+function VixelLib.Floor(parent, cframe, sizeX, sizeZ, material, color)
+	return vxPart(parent, "Floor", Vector3.new(sizeX, 0.5, sizeZ), cframe, color or Color3.fromRGB(200, 196, 188), material or Enum.Material.SmoothPlastic)
+end
+
+-- Plná zeď s vyříznutým otvorem uprostřed, dřevěnou zárubní, dveřním křídlem a klikou.
+-- cframe = střed spodní hrany zdi, šířka podél lokální osy X, výška podél Y.
+function VixelLib.WallWithDoor(parent, cframe, width, height, material, color)
+	local mat = vxMaterial(material, Enum.Material.Plaster)
+	local col = color or Color3.fromRGB(235, 230, 220)
+	local t = 0.6
+	local doorW = math.clamp(width * 0.22, 3.5, 6)
+	local doorH = math.min(height * 0.62, 8)
+	local model = Instance.new("Model")
+	model.Name = "WallWithDoor"
+	model.Parent = parent
+	local side = (width - doorW) / 2
+	if side > 0.1 then
+		vxPart(model, "WallLeft", Vector3.new(side, height, t), cframe * CFrame.new(-(doorW + side) / 2, height / 2, 0), col, mat)
+		vxPart(model, "WallRight", Vector3.new(side, height, t), cframe * CFrame.new((doorW + side) / 2, height / 2, 0), col, mat)
+	end
+	local topH = height - doorH
+	if topH > 0.1 then
+		vxPart(model, "WallTop", Vector3.new(doorW, topH, t), cframe * CFrame.new(0, doorH + topH / 2, 0), col, mat)
+	end
+	local wood = Color3.fromRGB(112, 74, 44)
+	vxPart(model, "JambLeft", Vector3.new(0.35, doorH, t + 0.25), cframe * CFrame.new(-doorW / 2 - 0.17, doorH / 2, 0), wood, Enum.Material.Wood)
+	vxPart(model, "JambRight", Vector3.new(0.35, doorH, t + 0.25), cframe * CFrame.new(doorW / 2 + 0.17, doorH / 2, 0), wood, Enum.Material.Wood)
+	vxPart(model, "Lintel", Vector3.new(doorW + 0.7, 0.4, t + 0.3), cframe * CFrame.new(0, doorH + 0.2, 0), wood, Enum.Material.Wood)
+	local leafW = doorW - 0.5
+	local leafH = doorH - 0.25
+	local doorCF = cframe * CFrame.new(-doorW / 2 + 0.25, 0.05, 0) * CFrame.Angles(0, math.rad(-20), 0) * CFrame.new(leafW / 2, leafH / 2, 0)
+	local door = vxPart(model, "Door", Vector3.new(leafW, leafH, 0.2), doorCF, Color3.fromRGB(138, 92, 54), Enum.Material.WoodPlanks)
+	vxPart(model, "Handle", Vector3.new(0.28, 0.28, 0.28), doorCF * CFrame.new(leafW / 2 - 0.55, 0, 0.22), Color3.fromRGB(214, 178, 80), Enum.Material.Metal, nil, Enum.PartType.Ball)
+	return model
+end
+
+-- Zeď s vyříznutým oknem, okenním rámem a průhledným sklem (Transparency 0.45, SmoothPlastic).
+function VixelLib.WallWithWindow(parent, cframe, width, height, material, color)
+	local mat = vxMaterial(material, Enum.Material.Plaster)
+	local col = color or Color3.fromRGB(235, 230, 220)
+	local t = 0.6
+	local winW = math.clamp(width * 0.45, 3, math.max(3, width - 1))
+	local sill = math.max(3.2, height * 0.3)
+	local winH = math.max(3, height * 0.4)
+	local topH = height - sill - winH
+	local model = Instance.new("Model")
+	model.Name = "WallWithWindow"
+	model.Parent = parent
+	local side = (width - winW) / 2
+	if side > 0.1 then
+		vxPart(model, "WallLeft", Vector3.new(side, height, t), cframe * CFrame.new(-(winW + side) / 2, height / 2, 0), col, mat)
+		vxPart(model, "WallRight", Vector3.new(side, height, t), cframe * CFrame.new((winW + side) / 2, height / 2, 0), col, mat)
+	end
+	vxPart(model, "WallSill", Vector3.new(winW, sill, t), cframe * CFrame.new(0, sill / 2, 0), col, mat)
+	if topH > 0.1 then
+		vxPart(model, "WallTop", Vector3.new(winW, topH, t), cframe * CFrame.new(0, sill + winH + topH / 2, 0), col, mat)
+	end
+	local frameCol = Color3.fromRGB(245, 245, 245)
+	local fm = Enum.Material.SmoothPlastic
+	local midY = sill + winH / 2
+	vxPart(model, "FrameTop", Vector3.new(winW, 0.32, t + 0.16), cframe * CFrame.new(0, sill + winH, 0), frameCol, fm)
+	vxPart(model, "FrameBottom", Vector3.new(winW, 0.32, t + 0.16), cframe * CFrame.new(0, sill, 0), frameCol, fm)
+	vxPart(model, "FrameLeft", Vector3.new(0.32, winH, t + 0.16), cframe * CFrame.new(-winW / 2, midY, 0), frameCol, fm)
+	vxPart(model, "FrameRight", Vector3.new(0.32, winH, t + 0.16), cframe * CFrame.new(winW / 2, midY, 0), frameCol, fm)
+	vxPart(model, "MullionV", Vector3.new(0.16, winH, 0.16), cframe * CFrame.new(0, midY, 0), frameCol, fm)
+	vxPart(model, "MullionH", Vector3.new(winW, 0.16, 0.16), cframe * CFrame.new(0, midY, 0), frameCol, fm)
+	vxPart(model, "Glass", Vector3.new(winW - 0.5, winH - 0.5, 0.08), cframe * CFrame.new(0, midY, 0), Color3.fromRGB(170, 214, 240), Enum.Material.SmoothPlastic, 0.45)
+	return model
+end
+
+-- Detailní schodiště ze stupňů se zábradlím. startCFrame = střed spodní hrany, stoupá k -Z.
+function VixelLib.Stairs(parent, startCFrame, height, width)
+	width = width or 6
+	local steps = math.max(4, math.floor(height / 1.1))
+	local stepH = height / steps
+	local stepD = 0.9
+	local run = steps * stepD
+	local model = Instance.new("Model")
+	model.Name = "Stairs"
+	model.Parent = parent
+	local col = Color3.fromRGB(150, 110, 72)
+	local metal = Color3.fromRGB(90, 94, 104)
+	for i = 1, steps do
+		vxPart(model, "Step" .. tostring(i), Vector3.new(width, stepH, stepD), startCFrame * CFrame.new(0, stepH * (i - 0.5), -stepD * (i - 0.5)), col, Enum.Material.WoodPlanks)
+	end
+	local railLen = math.sqrt(run * run + height * height)
+	local pitch = math.atan2(height, run)
+	for _, sx in ipairs({ -width / 2 + 0.2, width / 2 - 0.2 }) do
+		vxPart(model, "Rail", Vector3.new(0.28, 0.28, railLen), startCFrame * CFrame.new(sx, height / 2 + 3, -run / 2) * CFrame.Angles(pitch, 0, 0), metal, Enum.Material.Metal)
+		vxPart(model, "PostBottom", Vector3.new(0.28, 3.2, 0.28), startCFrame * CFrame.new(sx, 1.6, 0), metal, Enum.Material.Metal)
+		vxPart(model, "PostTop", Vector3.new(0.28, 3.2, 0.28), startCFrame * CFrame.new(sx, height + 1.6, -run), metal, Enum.Material.Metal)
+	end
+	return model
+end
+
+-- Poctivá sedlová střecha: dvě nakloněná křídla (30 stupňů, přesah 1.5 studu),
+-- hřeben a trojúhelníkové štíty z WedgePart na obou koncích. centerCFrame = střed na úrovni stěn.
+function VixelLib.Roof(parent, centerCFrame, width, depth, color)
+	local col = color or Color3.fromRGB(66, 70, 82)
+	local ov = 1.5
+	local half = width / 2 + ov
+	local ang = math.rad(30)
+	local rise = half * math.tan(ang)
+	local slope = half / math.cos(ang)
+	local zLen = depth + ov * 2
+	local roofT = 0.6
+	local model = Instance.new("Model")
+	model.Name = "Roof"
+	model.Parent = parent
+	vxPart(model, "RoofLeft", Vector3.new(slope, roofT, zLen), centerCFrame * CFrame.new(-half / 2, rise / 2, 0) * CFrame.Angles(0, 0, ang), col, Enum.Material.Slate)
+	vxPart(model, "RoofRight", Vector3.new(slope, roofT, zLen), centerCFrame * CFrame.new(half / 2, rise / 2, 0) * CFrame.Angles(0, 0, -ang), col, Enum.Material.Slate)
+	vxPart(model, "Ridge", Vector3.new(0.5, 0.55, zLen + 0.4), centerCFrame * CFrame.new(0, rise + 0.35, 0), Color3.fromRGB(50, 52, 62), Enum.Material.Slate)
+	local w2 = width / 2
+	local gRise = w2 * math.tan(ang)
+	for _, zs in ipairs({ -1, 1 }) do
+		local gz = zs * depth / 2
+		local left = Instance.new("WedgePart")
+		left.Name = "GableLeft"
+		left.Size = Vector3.new(roofT, gRise, w2)
+		left.CFrame = centerCFrame * CFrame.new(-w2 / 2, gRise / 2, gz) * CFrame.Angles(0, math.rad(90), 0)
+		left.Anchored = true
+		left.Material = Enum.Material.Plaster
+		left.Color = Color3.fromRGB(228, 216, 196)
+		left.Parent = model
+		local right = Instance.new("WedgePart")
+		right.Name = "GableRight"
+		right.Size = Vector3.new(roofT, gRise, w2)
+		right.CFrame = centerCFrame * CFrame.new(w2 / 2, gRise / 2, gz) * CFrame.Angles(0, math.rad(-90), 0)
+		right.Anchored = true
+		right.Material = Enum.Material.Plaster
+		right.Color = Color3.fromRGB(228, 216, 196)
+		right.Parent = model
+	end
+	return model
+end
+
+-- Kompletně vybavená místnost. centerPos = střed podlahy (rovina Y = podlaha).
+-- roomType: "bedroom", "reception", "office", "lobby", "restaurant".
+function VixelLib.FurnishedRoom(parent, centerPos, width, depth, height, roomType)
+	local kind = string.lower(tostring(roomType or "bedroom"))
+	local model = Instance.new("Model")
+	model.Name = "FurnishedRoom_" .. kind
+	model.Parent = parent
+	local base = CFrame.new(centerPos)
+	local w, d, h = width, depth, height
+	local function P(name, size, x, y, z, color, mat, trans, shape)
+		return vxPart(model, name, size, base * CFrame.new(x, y, z), color, mat, trans, shape)
+	end
+	local function lamp(x, y, z, range, color)
+		local lightCol = color or Color3.fromRGB(255, 220, 160)
+		local bulb = P("Lamp", Vector3.new(1.1, 0.8, 1.1), x, y, z, lightCol, Enum.Material.Neon, nil, Enum.PartType.Ball)
+		local light = Instance.new("PointLight")
+		light.Color = lightCol
+		light.Brightness = 2.5
+		light.Range = range or 18
+		light.Parent = bulb
+		return bulb
+	end
+	local wood = Color3.fromRGB(112, 74, 44)
+	local wood2 = Color3.fromRGB(140, 96, 58)
+	local cream = Color3.fromRGB(236, 230, 218)
+	local accent = Color3.fromRGB(0, 170, 255)
+	local metal = Color3.fromRGB(170, 176, 186)
+	local dark = Color3.fromRGB(28, 34, 44)
+
+	-- stropní lustr s PointLight pro každý typ místnosti
+	P("ChandelierRod", Vector3.new(0.2, 1.6, 0.2), 0, h - 0.8, 0, metal, Enum.Material.Metal)
+	P("ChandelierRing", Vector3.new(3.2, 0.35, 3.2), 0, h - 1.7, 0, wood, Enum.Material.Wood)
+	lamp(0, h - 2.1, 0, 26)
+
+	if kind == "bedroom" then
+		local bx = -w / 2 + 4.2
+		P("BedFrame", Vector3.new(6, 1.2, 8), bx, 0.6, 0, wood, Enum.Material.Wood)
+		P("Mattress", Vector3.new(5.6, 0.8, 7.6), bx, 1.6, 0, cream, Enum.Material.Fabric)
+		P("Pillow", Vector3.new(4.4, 0.5, 1.8), bx, 2.25, -2.4, Color3.fromRGB(250, 250, 250), Enum.Material.Fabric)
+		P("Blanket", Vector3.new(5.8, 0.35, 4.8), bx, 2.1, 1.2, Color3.fromRGB(52, 86, 140), Enum.Material.Fabric)
+		P("Nightstand", Vector3.new(2, 2, 2), -w / 2 + 8.4, 1, -3, wood2, Enum.Material.Wood)
+		lamp(-w / 2 + 8.4, 2.75, -3, 12, Color3.fromRGB(255, 210, 150))
+		P("Wardrobe", Vector3.new(4, 7, 1.5), w / 2 - 2.6, 3.5, d / 2 - 1.4, wood, Enum.Material.WoodPlanks)
+		P("Rug", Vector3.new(math.max(3, w - 12), 0.08, 4), 0.5, 0.05, 1, Color3.fromRGB(150, 52, 52), Enum.Material.Fabric)
+	elseif kind == "reception" then
+		local dw = math.min(w - 4, 12)
+		P("DeskBody", Vector3.new(dw, 3.6, 2.4), 0, 1.8, -d / 2 + 3, wood, Enum.Material.Marble)
+		P("DeskTop", Vector3.new(dw + 1, 0.35, 3.2), 0, 3.75, -d / 2 + 3, Color3.fromRGB(230, 222, 208), Enum.Material.Marble)
+		P("DeskTrim", Vector3.new(dw, 0.25, 0.15), 0, 3.55, -d / 2 + 4.35, accent, Enum.Material.Neon)
+		P("Monitor", Vector3.new(2.6, 1.7, 0.25), 0, 5.05, -d / 2 + 2.9, dark, Enum.Material.SmoothPlastic)
+		P("Screen", Vector3.new(2.3, 1.4, 0.08), 0, 5.05, -d / 2 + 2.74, accent, Enum.Material.Neon)
+		P("MonitorStand", Vector3.new(0.4, 0.6, 0.5), 0, 4.15, -d / 2 + 2.95, dark, Enum.Material.Metal)
+		P("Keyboard", Vector3.new(2.2, 0.15, 0.7), 0, 4.0, -d / 2 + 4.0, dark, Enum.Material.SmoothPlastic)
+		P("ChairSeat", Vector3.new(2.2, 0.3, 2.2), 0, 1.8, -d / 2 + 6.4, dark, Enum.Material.Fabric)
+		P("ChairBack", Vector3.new(2.2, 2.4, 0.3), 0, 3.0, -d / 2 + 7.4, dark, Enum.Material.Fabric)
+		P("ChairPost", Vector3.new(0.35, 1.8, 0.35), 0, 0.9, -d / 2 + 6.4, metal, Enum.Material.Metal)
+		lamp(w / 2 - 3, 2.2, -d / 2 + 3, 14, Color3.fromRGB(255, 200, 120))
+	elseif kind == "office" then
+		local dx = w / 2 - 4.5
+		P("DeskTop", Vector3.new(5, 0.35, 8), dx, 2.6, 0, wood, Enum.Material.WoodPlanks)
+		for i = 0, 1 do
+			for j = 0, 1 do
+				P("DeskLeg", Vector3.new(0.35, 2.4, 0.35), dx + (i == 0 and -2.1 or 2.1), 1.2, (j == 0 and -3.5 or 3.5), wood2, Enum.Material.Wood)
+			end
+		end
+		P("Monitor", Vector3.new(2.4, 1.6, 0.22), dx + 1.4, 3.75, 0, dark, Enum.Material.SmoothPlastic)
+		P("Screen", Vector3.new(2.1, 1.3, 0.08), dx + 1.25, 3.75, 0, accent, Enum.Material.Neon)
+		lamp(dx - 1.6, 3.6, -2.8, 12)
+		P("ChairSeat", Vector3.new(2.2, 0.3, 2.2), dx - 3.2, 1.6, 0, dark, Enum.Material.Fabric)
+		P("ChairBack", Vector3.new(0.3, 2.4, 2.2), dx - 4.2, 2.8, 0, dark, Enum.Material.Fabric)
+		P("ChairPost", Vector3.new(0.4, 1.5, 0.4), dx - 3.2, 0.75, 0, metal, Enum.Material.Metal)
+		P("Shelf", Vector3.new(3.5, 6, 1.2), -w / 2 + 2.4, 3, d / 2 - 1.2, wood, Enum.Material.WoodPlanks)
+		P("Rug", Vector3.new(6, 0.08, 4), -2, 0.05, 0, Color3.fromRGB(46, 98, 92), Enum.Material.Fabric)
+	elseif kind == "lobby" then
+		-- dvě pohovky proti sobě + konferenční stolek
+		for side = -1, 1, 2 do
+			local sx = side * 4.2
+			local sofa = Color3.fromRGB(38, 52, 78)
+			local sofaDark = Color3.fromRGB(28, 40, 62)
+			P("SofaBase", Vector3.new(7, 1.2, 2.8), sx, 0.6, 0, sofa, Enum.Material.Fabric)
+			P("SofaBack", Vector3.new(7, 2.2, 0.7), sx, 2.2, side == 1 and 1.05 or -1.05, sofa, Enum.Material.Fabric)
+			P("SofaArmA", Vector3.new(0.7, 1.6, 2.8), sx - 3.15, 1.6, 0, sofaDark, Enum.Material.Fabric)
+			P("SofaArmB", Vector3.new(0.7, 1.6, 2.8), sx + 3.15, 1.6, 0, sofaDark, Enum.Material.Fabric)
+		end
+		P("CoffeeTable", Vector3.new(4, 0.3, 2.2), 0, 1.5, 0, wood, Enum.Material.WoodPlanks)
+		P("CoffeeLeg", Vector3.new(3.2, 1.35, 1.4), 0, 0.7, 0, wood2, Enum.Material.Wood)
+		P("Rug", Vector3.new(12, 0.08, 8), 0, 0.05, 0, Color3.fromRGB(120, 44, 44), Enum.Material.Fabric)
+		P("Pot", Vector3.new(1.6, 2, 1.6), -w / 2 + 1.6, 1, -d / 2 + 1.6, Color3.fromRGB(180, 170, 160), Enum.Material.CeramicTiles, nil, Enum.PartType.Ball)
+		P("Plant", Vector3.new(2.6, 3, 2.6), -w / 2 + 1.6, 3.6, -d / 2 + 1.6, Color3.fromRGB(46, 132, 72), Enum.Material.Grass, nil, Enum.PartType.Ball)
+	elseif kind == "restaurant" then
+		for i = -1, 1 do
+			local tx = i * (w / 4)
+			P("TableTop", Vector3.new(4, 0.3, 4), tx, 2.5, 0, wood, Enum.Material.WoodPlanks)
+			P("TableBase", Vector3.new(1, 2.35, 1), tx, 1.2, 0, dark, Enum.Material.Metal)
+			for k = -1, 1, 2 do
+				P("ChairSeat", Vector3.new(1.8, 0.3, 1.8), tx + k * 2.9, 1.6, 0, wood2, Enum.Material.Wood)
+				P("ChairBack", Vector3.new(0.25, 2.2, 1.8), tx + k * 3.8, 2.8, 0, wood2, Enum.Material.Wood)
+				P("ChairPost", Vector3.new(0.5, 1.6, 0.5), tx + k * 2.9, 0.8, 0, dark, Enum.Material.Metal)
+			end
+			P("Candle", Vector3.new(0.35, 0.8, 0.35), tx, 3.05, 0, Color3.fromRGB(255, 210, 130), Enum.Material.Neon)
+		end
+		lamp(-w / 2 + 2, 2, -d / 2 + 2, 14, Color3.fromRGB(255, 180, 100))
+	else
+		-- univerzální vybavení: stůl, židle, police
+		P("TableTop", Vector3.new(4, 0.3, 2.4), -w / 2 + 3.5, 2.5, d / 2 - 3, wood, Enum.Material.WoodPlanks)
+		P("TableBase", Vector3.new(1, 2.35, 1), -w / 2 + 3.5, 1.2, d / 2 - 3, wood2, Enum.Material.Wood)
+		P("ChairSeat", Vector3.new(1.8, 0.3, 1.8), -w / 2 + 3.5, 1.6, d / 2 - 5.6, dark, Enum.Material.Fabric)
+		P("ChairBack", Vector3.new(1.8, 2.2, 0.25), -w / 2 + 3.5, 2.8, d / 2 - 6.5, dark, Enum.Material.Fabric)
+		P("Shelf", Vector3.new(3.5, 6, 1.2), w / 2 - 2.4, 3, d / 2 - 1.2, wood, Enum.Material.WoodPlanks)
+	end
+	return model
+end
+
+-- Skript dialogu NPC (vloží se do NPC jako Script, po stisku E otevře tmavé dialogové okno).
+local VIXEL_NPC_SCRIPT = [==[
+local model = script.Parent
+local prompt = model:WaitForChild("ProximityPrompt")
+local nameText = "__NAME__"
+local roleText = "__ROLE__"
+local lines = {__LINES__}
+local openFor = {}
+local function close(gui, player)
+	openFor[player] = nil
+	if gui then
+		gui:Destroy()
+	end
+end
+prompt.Triggered:Connect(function(player)
+	if openFor[player] then
+		return
+	end
+	local pg = player:FindFirstChild("PlayerGui")
+	if not pg then
+		return
+	end
+	openFor[player] = true
+	local old = pg:FindFirstChild("VixelDialog")
+	if old then
+		old:Destroy()
+	end
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "VixelDialog"
+	gui.ResetOnSpawn = false
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Parent = pg
+	local panel = Instance.new("Frame")
+	panel.Size = UDim2.new(0, 520, 0, 310)
+	panel.Position = UDim2.new(0.5, -260, 1, -380)
+	panel.BackgroundColor3 = Color3.fromRGB(15, 20, 28)
+	panel.BorderSizePixel = 0
+	panel.Parent = gui
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 16)
+	corner.Parent = panel
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(0, 170, 255)
+	stroke.Thickness = 1.5
+	stroke.Transparency = 0.35
+	stroke.Parent = panel
+	local header = Instance.new("TextLabel")
+	header.Size = UDim2.new(1, -32, 0, 40)
+	header.Position = UDim2.new(0, 16, 0, 10)
+	header.BackgroundTransparency = 1
+	header.Font = Enum.Font.GothamBold
+	header.TextSize = 22
+	header.TextColor3 = Color3.fromRGB(235, 240, 250)
+	header.TextXAlignment = Enum.TextXAlignment.Left
+	header.Text = nameText .. "  -  " .. roleText
+	header.Parent = panel
+	local body = Instance.new("TextLabel")
+	body.Size = UDim2.new(1, -32, 0, 88)
+	body.Position = UDim2.new(0, 16, 0, 56)
+	body.BackgroundColor3 = Color3.fromRGB(24, 32, 44)
+	body.BorderSizePixel = 0
+	body.Font = Enum.Font.GothamMedium
+	body.TextSize = 17
+	body.TextWrapped = true
+	body.TextColor3 = Color3.fromRGB(235, 240, 250)
+	body.Text = lines[1] or "..."
+	body.Parent = panel
+	local bodyCorner = Instance.new("UICorner")
+	bodyCorner.CornerRadius = UDim.new(0, 12)
+	bodyCorner.Parent = body
+	local list = Instance.new("Frame")
+	list.Size = UDim2.new(1, -32, 0, 116)
+	list.Position = UDim2.new(0, 16, 0, 156)
+	list.BackgroundTransparency = 1
+	list.Parent = panel
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 5)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = list
+	for i, line in ipairs(lines) do
+		if i <= 3 then
+			local b = Instance.new("TextButton")
+			b.Size = UDim2.new(1, 0, 0, 34)
+			b.BackgroundColor3 = Color3.fromRGB(24, 32, 44)
+			b.BorderSizePixel = 0
+			b.AutoButtonColor = true
+			b.Font = Enum.Font.GothamMedium
+			b.TextSize = 15
+			b.TextColor3 = Color3.fromRGB(235, 240, 250)
+			b.TextTruncate = Enum.TextTruncate.AtEnd
+			b.Text = line
+			b.LayoutOrder = i
+			b.Parent = list
+			local bc = Instance.new("UICorner")
+			bc.CornerRadius = UDim.new(0, 10)
+			bc.Parent = b
+			b.MouseButton1Click:Connect(function()
+				body.Text = line
+			end)
+		end
+	end
+	local closeBtn = Instance.new("TextButton")
+	closeBtn.Size = UDim2.new(0, 92, 0, 32)
+	closeBtn.Position = UDim2.new(1, -108, 1, -44)
+	closeBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+	closeBtn.BorderSizePixel = 0
+	closeBtn.Font = Enum.Font.GothamBold
+	closeBtn.TextSize = 15
+	closeBtn.TextColor3 = Color3.fromRGB(8, 10, 14)
+	closeBtn.Text = "Close"
+	closeBtn.Parent = panel
+	local cc = Instance.new("UICorner")
+	cc.CornerRadius = UDim.new(0, 10)
+	cc.Parent = closeBtn
+	closeBtn.MouseButton1Click:Connect(function()
+		close(gui, player)
+	end)
+	gui.Destroying:Connect(function()
+		openFor[player] = nil
+	end)
+end)
+]==]
+
+-- Detailní R6 NPC: tělo, obličej, vlasy/čepice, BillboardGui se jménem a rolí
+-- a ProximityPrompt (E, HoldDuration 0), který otevře dialogové okno s odpověďmi.
+function VixelLib.NPC(parent, cframe, name, roleText, dialogueLines)
+	name = tostring(name or "NPC")
+	roleText = tostring(roleText or "Citizen")
+	local lines = (type(dialogueLines) == "table" and #dialogueLines > 0) and dialogueLines or { "Hello!" }
+	local model = Instance.new("Model")
+	model.Name = name
+	model.Parent = parent
+
+	local skin = Color3.fromRGB(236, 192, 150)
+	local shirt = Color3.fromRGB(26, 44, 84)
+	local pants = Color3.fromRGB(36, 38, 48)
+	local hair = Color3.fromRGB(40, 30, 24)
+	local dark = Color3.fromRGB(22, 24, 30)
+
+	local torso = vxPart(model, "Torso", Vector3.new(2, 2, 1), cframe * CFrame.new(0, 3, 0), shirt, Enum.Material.Fabric)
+	vxPart(model, "Head", Vector3.new(1.5, 1.5, 1.5), cframe * CFrame.new(0, 4.85, 0), skin, Enum.Material.SmoothPlastic, nil, Enum.PartType.Ball)
+	vxPart(model, "Left Arm", Vector3.new(1, 2, 1), cframe * CFrame.new(-1.5, 3, 0), shirt, Enum.Material.Fabric)
+	vxPart(model, "Right Arm", Vector3.new(1, 2, 1), cframe * CFrame.new(1.5, 3, 0), shirt, Enum.Material.Fabric)
+	vxPart(model, "Left Leg", Vector3.new(1, 2, 1), cframe * CFrame.new(-0.5, 1, 0), pants, Enum.Material.Fabric)
+	vxPart(model, "Right Leg", Vector3.new(1, 2, 1), cframe * CFrame.new(0.5, 1, 0), pants, Enum.Material.Fabric)
+	-- obličej
+	vxPart(model, "EyeLeft", Vector3.new(0.16, 0.2, 0.1), cframe * CFrame.new(-0.3, 4.98, -0.71), dark, Enum.Material.SmoothPlastic)
+	vxPart(model, "EyeRight", Vector3.new(0.16, 0.2, 0.1), cframe * CFrame.new(0.3, 4.98, -0.71), dark, Enum.Material.SmoothPlastic)
+	vxPart(model, "Mouth", Vector3.new(0.5, 0.1, 0.1), cframe * CFrame.new(0, 4.58, -0.69), Color3.fromRGB(160, 70, 70), Enum.Material.SmoothPlastic)
+	-- vlasy a čepice
+	vxPart(model, "Hair", Vector3.new(1.6, 0.55, 1.6), cframe * CFrame.new(0, 5.42, 0.04), hair, Enum.Material.Fabric, nil, Enum.PartType.Ball)
+	vxPart(model, "CapBrim", Vector3.new(1.5, 0.14, 0.7), cframe * CFrame.new(0, 5.36, -1.02), shirt, Enum.Material.Fabric)
+
+	local head = model:FindFirstChild("Head") :: Part
+	local bill = Instance.new("BillboardGui")
+	bill.Name = "VixelNameTag"
+	bill.Size = UDim2.new(0, 220, 0, 58)
+	bill.StudsOffset = Vector3.new(0, 1.9, 0)
+	bill.AlwaysOnTop = true
+	bill.MaxDistance = 70
+	bill.Adornee = head
+	bill.Parent = head
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.new(1, 0, 0, 30)
+	title.BackgroundTransparency = 1
+	title.Font = Enum.Font.GothamBold
+	title.TextSize = 20
+	title.TextStrokeTransparency = 0.3
+	title.TextColor3 = Color3.fromRGB(245, 247, 252)
+	title.Text = name
+	title.Parent = bill
+	local subtitle = Instance.new("TextLabel")
+	subtitle.Size = UDim2.new(1, 0, 0, 24)
+	subtitle.Position = UDim2.new(0, 0, 0, 30)
+	subtitle.BackgroundTransparency = 1
+	subtitle.Font = Enum.Font.GothamMedium
+	subtitle.TextSize = 15
+	subtitle.TextStrokeTransparency = 0.4
+	subtitle.TextColor3 = Color3.fromRGB(0, 190, 255)
+	subtitle.Text = roleText
+	subtitle.Parent = bill
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "ProximityPrompt"
+	prompt.ActionText = "Talk (E)"
+	prompt.ObjectText = name
+	prompt.HoldDuration = 0
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.MaxActivationDistance = 14
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = torso
+
+	local encoded = {}
+	for i, line in ipairs(lines) do
+		encoded[i] = string.format("%q", tostring(line))
+	end
+	local src = VIXEL_NPC_SCRIPT
+	src = string.gsub(src, '"__NAME__"', function() return string.format("%q", name) end)
+	src = string.gsub(src, '"__ROLE__"', function() return string.format("%q", roleText) end)
+	src = string.gsub(src, "__LINES__", function() return table.concat(encoded, ", ") end)
+	local npcScript = Instance.new("Script")
+	npcScript.Name = "VixelNpcDialog"
+	npcScript.Source = src
+	npcScript.Parent = model
+	return model
+end
+
+_G.Vixel = VixelLib
+
 -- Vykoná libovolný Luau kód hned v edit režimu Studia (bez spuštění hry).
 -- Trik: dočasný ModuleScript v ServerScriptService se načte přes require()
 -- a hned se smaže. Funguje i bez LoadStringEnabled.
@@ -990,6 +1492,7 @@ handlers.execute_luau = function(action: Action)
 	module.Source = source
 	module.Parent = game:GetService("ServerScriptService")
 
+	_G.Vixel = VixelLib
 	local ok, result = xpcall(function()
 		return require(module)
 	end, function(err)
