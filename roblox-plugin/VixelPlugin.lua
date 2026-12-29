@@ -25,7 +25,7 @@ local LogService = game:GetService("LogService")
 
 -- Adresa tvé nasazené aplikace Vixel (bez lomítka na konci).
 -- V pluginu ji můžeš kdykoliv přepsat v políčku "Adresa API".
-local DEFAULT_API_BASE = "http://localhost:3000"
+local DEFAULT_API_BASE = "https://vixelstudio.vercel.app"
 local POLL_INTERVAL = 2
 
 local COLORS = {
