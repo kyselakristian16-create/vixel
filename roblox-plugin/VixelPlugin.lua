@@ -778,42 +778,44 @@ handlers.insert_asset = function(action: Action)
 	return target
 end
 
--- Vyhledá nejlépe hodnocený bezplatný model v Roblox Creator Storu (přes náš
--- backend /api/plugin/search-asset) a hned ho vloží pomocí game:GetObjects.
+-- Vyhledá nejlépe hodnocené bezplatné modely v Roblox Creator Storu (přes náš
+-- backend /api/plugin/search-asset), vloží první použitelný a rozbité modely
+-- (obří nebo extrémně nudlovité) hned smaže a zkusí další výsledek.
 handlers.search_and_insert_asset = function(action: Action)
 	local query = tostring(action.query or "")
 	if query == "" then
 		error("search_and_insert_asset: chybí query")
 	end
 
-	local assetId = tonumber(action.assetId)
 	local assetName = action.name ~= nil and tostring(action.name) or nil
+	local explicitId = tonumber(action.assetId)
+	local candidates: { { assetId: number, name: string? } } = {}
 
-	if not assetId then
+	if explicitId then
+		table.insert(candidates, { assetId = explicitId, name = assetName })
+	else
 		local okReq, statusCode, body = apiRequest("/api/plugin/search-asset", { token = state.token, query = query })
 		if not okReq or type(body) ~= "table" then
 			local reason = type(body) == "table" and body.error or ("HTTP " .. tostring(statusCode))
 			error("search_and_insert_asset: hledání v Creator Storu selhalo (" .. tostring(reason) .. ")")
 		end
-		local best = body.result
-		if type(best) ~= "table" or not tonumber(best.assetId) then
+		local list = type(body.results) == "table" and body.results or {}
+		if #list == 0 and type(body.result) == "table" then
+			list = { body.result }
+		end
+		for _, item in ipairs(list) do
+			if type(item) == "table" and tonumber(item.assetId) then
+				table.insert(candidates, {
+					assetId = tonumber(item.assetId),
+					name = type(item.name) == "string" and item.name ~= "" and item.name or nil,
+				})
+			end
+		end
+		if #candidates == 0 then
 			error("search_and_insert_asset: v Creator Storu nic bezplatného nenalezeno pro '" .. query .. "'")
 		end
-		assetId = tonumber(best.assetId)
-		if assetName == nil and type(best.name) == "string" and best.name ~= "" then
-			assetName = best.name
-		end
-		addLog("Creator Store: '" .. query .. "' → " .. tostring(best.name) .. " (ID " .. tostring(assetId) .. ")", "info")
 	end
 
-	local okGet, objects = pcall(function()
-		return game:GetObjects("rbxassetid://" .. tostring(math.floor(assetId)))
-	end)
-	if not okGet or type(objects) ~= "table" or not objects[1] then
-		error("search_and_insert_asset: asset " .. tostring(assetId) .. " se nepodařilo načíst (" .. tostring(objects) .. ")")
-	end
-
-	local target = objects[1]
 	local parent = resolvePath(action.parent or "Workspace", false) or workspace
 	local position = toVec3(action.position, Vector3.zero)
 	local rotation = toVec3(action.rotation, Vector3.zero)
@@ -821,39 +823,107 @@ handlers.search_and_insert_asset = function(action: Action)
 		* CFrame.Angles(math.rad(rotation.X), math.rad(rotation.Y), math.rad(rotation.Z))
 	local scale = tonumber(action.scale)
 
-	if target:IsA("Model") then
-		local modelTarget: Model = target
-		if scale then
-			pcall(function()
-				modelTarget:ScaleTo(scale)
+	local function destroyObjects(objects: { any })
+		for _, obj in ipairs(objects) do
+			if obj and obj.Destroy then
+				pcall(function()
+					obj:Destroy()
+				end)
+			end
+		end
+	end
+
+	-- Rozbitý model = obří nebo extrémně nudlovitý (např. 1000 studů dlouhý kvádr).
+	local function isBrokenSize(size: Vector3): boolean
+		return size.X > 250 or size.Z > 250 or size.Y < 2 or size.X / math.max(size.Y, 1) > 12
+	end
+
+	local lastError = ""
+	for _, candidate in ipairs(candidates) do
+		local okGet, objects = pcall(function()
+			return game:GetObjects("rbxassetid://" .. tostring(math.floor(candidate.assetId)))
+		end)
+		if not okGet or type(objects) ~= "table" or not objects[1] then
+			lastError = "asset " .. tostring(candidate.assetId) .. " se nepodařilo načíst (" .. tostring(objects) .. ")"
+			if okGet and type(objects) == "table" then
+				destroyObjects(objects)
+			end
+			continue
+		end
+
+		local target = objects[1]
+		if target:IsA("Model") then
+			local modelTarget: Model = target
+			if scale then
+				pcall(function()
+					modelTarget:ScaleTo(scale)
+				end)
+			end
+			modelTarget:PivotTo(pivot)
+		elseif target:IsA("BasePart") then
+			local partTarget: BasePart = target
+			if scale then
+				partTarget.Size = partTarget.Size * scale
+			end
+			partTarget.CFrame = pivot
+		end
+
+		-- Kontrola rozměrů: rozbitý model hned smaž a zkus další výsledek.
+		local size: Vector3? = nil
+		if target:IsA("Model") then
+			local okSize, extents = pcall(function()
+				return (target :: Model):GetExtentsSize()
 			end)
+			if okSize then
+				size = extents
+			end
+		elseif target:IsA("BasePart") then
+			size = (target :: BasePart).Size
 		end
-		modelTarget:PivotTo(pivot)
-	elseif target:IsA("BasePart") then
-		local partTarget: BasePart = target
-		if scale then
-			partTarget.Size = partTarget.Size * scale
+
+		if size and isBrokenSize(size) then
+			addLog(
+				"Creator Store: model "
+					.. tostring(candidate.name or candidate.assetId)
+					.. " (ID "
+					.. tostring(candidate.assetId)
+					.. ") je rozbitý ("
+					.. string.format("%.0f x %.0f x %.0f", size.X, size.Y, size.Z)
+					.. ") – mažu a zkouším další.",
+				"error"
+			)
+			destroyObjects(objects)
+			lastError = "všechny výsledky byly rozbité"
+			continue
 		end
-		partTarget.CFrame = pivot
+
+		-- V edit režimu nic nesmí padat: všechny části modelu přichytit.
+		for _, descendant in ipairs(target:GetDescendants()) do
+			if descendant:IsA("BasePart") then
+				descendant.Anchored = true
+			end
+		end
+
+		target.Name = assetName or candidate.name or tostring(target.Name)
+		target.Parent = parent
+
+		for index = 2, #objects do
+			if objects[index] and objects[index].Destroy then
+				objects[index]:Destroy()
+			end
+		end
+
+		if candidate.assetId ~= explicitId then
+			addLog(
+				"Creator Store: '" .. query .. "' → " .. tostring(candidate.name or candidate.assetId) .. " (ID " .. tostring(candidate.assetId) .. ")",
+				"info"
+			)
+		end
+
+		return target
 	end
 
-	-- V edit režimu nic nesmí padat: všechny části modelu přichytit.
-	for _, descendant in ipairs(target:GetDescendants()) do
-		if descendant:IsA("BasePart") then
-			descendant.Anchored = true
-		end
-	end
-
-	target.Name = assetName or tostring(target.Name)
-	target.Parent = parent
-
-	for index = 2, #objects do
-		if objects[index] and objects[index].Destroy then
-			objects[index]:Destroy()
-		end
-	end
-
-	return target
+	error("search_and_insert_asset: žádný použitelný model pro '" .. query .. "' (" .. lastError .. ")")
 end
 
 handlers.create_script = function(action: Action)
